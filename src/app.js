@@ -8,6 +8,22 @@ import authRoutes from "./routes/auth.routes.js";
 import apiRoutes from "./routes/api.routes.js";
 import { sequelize } from "./database/connection.js";
 
+// Domínio de produção na Vercel e as prévias de deploy do mesmo projeto.
+const RX_VERCEL = /^https:\/\/saavedra-frontend(-[a-z0-9-]+)?\.vercel\.app$/;
+const avisadas = new Set();
+
+export const origemPermitida = (origem) => {
+  if (!origem) return true; // curl, health check
+  const o = origem.toLowerCase();
+  if (env.frontendUrls.includes(o) || RX_VERCEL.test(o)) return true;
+  if (!env.producao && /^http:\/\/localhost:\d+$/.test(o)) return true;
+  if (!avisadas.has(o)) {
+    avisadas.add(o);
+    console.warn(`[cors] origem recusada: ${origem} (FRONTEND_URL=${env.frontendUrls.join(",")})`);
+  }
+  return false;
+};
+
 export const criarApp = () => {
   const app = express();
   app.set("trust proxy", 1); // Render fica atrás de proxy: req.ip = IP real.
@@ -16,10 +32,7 @@ export const criarApp = () => {
   app.use(compression({ threshold: 1024 }));
   app.use(
     cors({
-      origin: (origem, cb) => {
-        if (!origem || env.frontendUrls.includes(origem) || (!env.producao && /^http:\/\/localhost:\d+$/.test(origem))) return cb(null, true);
-        return cb(null, false);
-      },
+      origin: (origem, cb) => cb(null, origemPermitida(origem)),
       exposedHeaders: ["Content-Disposition"],
     }),
   );

@@ -31,9 +31,10 @@ export const env = {
   jwtSecret: obrigatoria("JWT_SECRET", "dev-inseguro-troque-em-producao"),
   jwtExpiraEm: process.env.JWT_EXPIRES_IN || "12h",
 
+  // Sem barra no final e em minúsculas: "https://x.vercel.app/" vira "https://x.vercel.app".
   frontendUrls: (process.env.FRONTEND_URL || "http://localhost:5173")
     .split(",")
-    .map((u) => u.trim())
+    .map((u) => u.trim().replace(/\/+$/, "").toLowerCase())
     .filter(Boolean),
 
   // Tamanho máximo de cada arquivo enviado (MB).
