@@ -28,3 +28,12 @@ Revisões do escritório podem ficar **ocultas** do cliente (rascunho interno) e
 
 ## Deploy (Render)
 `render.yaml` cria o serviço e o banco. Defina `FRONTEND_URL` (domínio da Vercel), `ADMIN_*` e, se quiser e-mail, `SMTP_*`.
+
+## Assistente de IA
+
+Botão no canto inferior direito do sistema. Lê contratos (.docx, .pdf, .txt ou a minuta do próprio contrato aberto), explica como usar cada tela e responde dúvidas de direito brasileiro com base nas referências de `src/services/ia/prompt.js`.
+
+- `OPENAI_API_KEY`: chave da OpenAI (sem ela o assistente fica desligado; só a administradora vê o aviso).
+- `OPENAI_MODEL`: modelo usado (padrão `gpt-4.1-mini`).
+- Rotas: `GET /api/ia/status`, `POST /api/ia/arquivo`, `GET /api/ia/contratos/:id`, `POST /api/ia/chat` (resposta em streaming). Limite de 40 mensagens a cada 10 minutos por usuário.
+- Arquivos enviados ao chat não são guardados: só o texto extraído vai para a conversa.

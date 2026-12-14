@@ -451,4 +451,21 @@ export const baixar = async (usuario, arquivoId) => {
   return { arquivo, dados: await lerConteudo(arquivo.id) };
 };
 
+// ---------------------------------------------------------------- assistente de IA
+// Texto da versão mais recente que o usuário pode ver, com os dados do envio,
+// para o assistente ler a minuta sem o usuário precisar baixar e reenviar.
+export const textoParaIa = async (usuario, id) => {
+  const contrato = await carregar(usuario, id);
+  const versoes = await Versao.findAll({ where: { contratoId: id }, attributes: ["numero", "origem", "compartilhada", "texto"], order: [["numero", "DESC"]] });
+  const v = versoes.find((x) => versaoVisivel(usuario, x) && x.texto);
+  if (!v) throw erroHttp(422, "Esta minuta não tem texto legível (somente .docx é lido). Baixe e envie o arquivo em PDF ou Word.");
+  const campos = (contrato.campos || []).filter((c) => c.valor !== null && c.valor !== undefined && c.valor !== "").map((c) => `- ${c.rotulo}: ${c.valor}`);
+  const cabecalho = [
+    `Contrato ${contrato.codigo} – ${contrato.titulo}`,
+    `Status: ${ROTULO_STATUS[contrato.status]} · Versão lida: v${v.numero} (${v.origem === "ESCRITORIO" ? "revisão do escritório" : "enviada pelo cliente"})`,
+    ...(campos.length ? ["Dados informados no envio:", ...campos] : []),
+  ].join("\n");
+  return { nome: `${contrato.codigo} · v${v.numero} – ${contrato.titulo}`, texto: `${cabecalho}\n\n--- TEXTO DA MINUTA ---\n${v.texto}` };
+};
+
 export { filtroVisiveis, filtroDono };

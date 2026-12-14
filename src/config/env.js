@@ -50,6 +50,14 @@ export const env = {
     remetente: process.env.MAIL_FROM || "Saavedra Advogados <nao-responda@saavedraadvogados.com.br>",
   },
 
+  // Assistente de IA (OpenAI). Sem OPENAI_API_KEY o assistente fica desligado.
+  ia: {
+    chave: process.env.OPENAI_API_KEY || "",
+    modelo: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+    url: (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, ""),
+    maxTokens: Number(process.env.OPENAI_MAX_TOKENS || 4000),
+  },
+
   admin: {
     nome: process.env.ADMIN_NAME || "Administradora",
     email: process.env.ADMIN_EMAIL || "",
